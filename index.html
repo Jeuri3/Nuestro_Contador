@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a0f2e">
+<title>Nuestro rincón</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#1a0f2e;--rosa:#ff7a9c;--melo:#ffb88a;--lila:#d9c8ff;--crema:#fff4ec}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--noche)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.6rem;
+padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
+overflow-x:hidden;text-align:center;color:var(--crema);font-family:'DM Sans',system-ui,sans-serif}
+.fondo{position:fixed;inset:0;z-index:-2;background:radial-gradient(1200px 700px at 15% -10%,#5a2a7a,transparent 60%),radial-gradient(900px 600px at 95% 30%,#7a2a55,transparent 55%),linear-gradient(180deg,var(--noche),#241040 60%,var(--noche))}
+#cor{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.cor{position:absolute;bottom:-40px;color:var(--rosa);opacity:0;animation:sube linear infinite}
+@keyframes sube{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:.5}90%{opacity:.2}100%{transform:translateY(-110vh) translateX(40px) scale(1.1);opacity:0}}
+
+header{display:grid;justify-items:center;gap:.7rem;animation:entra 1.2s .1s backwards}
+.corazon{font-size:1.8rem;line-height:1;color:var(--rosa);animation:late 1.6s ease-in-out infinite}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(2.4rem,8vw,4.6rem);line-height:1.1;padding:0 .15em .08em;
+background:linear-gradient(120deg,var(--crema) 30%,var(--melo) 65%,var(--rosa));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:30ch;color:var(--lila);line-height:1.5}
+footer{display:grid;justify-items:center;gap:.6rem;animation:entra 1.2s .9s backwards}
+.linea{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--melo),transparent)}
+#total{font-family:'Fraunces',Georgia,serif;font-style:italic;color:var(--lila)}
+@keyframes entra{from{opacity:0;transform:translateY(16px)}}
+@keyframes late{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.25)}}
+
+.contador{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.8rem,2.5vw,1.4rem);width:min(100%,660px)}
+.unidad{position:relative;aspect-ratio:1;display:grid;place-content:center;border-radius:50%;background:rgba(255,255,255,.06);animation:aparece .9s cubic-bezier(.2,.9,.3,1.3) backwards}
+@keyframes aparece{from{opacity:0;transform:scale(.4) rotate(-20deg)}}
+.unidad svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.unidad circle{fill:none;stroke-width:3}.unidad .b{stroke:rgba(255,255,255,.12)}
+.unidad .g{stroke:url(#grad);stroke-linecap:round;transition:stroke-dashoffset .6s linear}
+.num{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.2rem);line-height:1;font-variant-numeric:tabular-nums}
+.etq{margin-top:.25rem;font-size:.85rem;color:var(--melo)}
+.desde{color:var(--lila)}.desde b{color:var(--melo);font-weight:500}
+
+/* Móvil en vertical: 2 x 2 */
+@media (max-width:600px){
+  .contador{grid-template-columns:repeat(2,1fr);width:min(100%,340px)}
+  .num{font-size:clamp(2.2rem,12vw,3rem)}
+}
+/* Móvil en horizontal */
+@media (orientation:landscape) and (max-height:500px){
+  body{gap:.8rem}
+  h1{font-size:2rem}
+  .corazon,.sub,.linea{display:none}
+  .contador{grid-template-columns:repeat(4,1fr);width:min(100%,560px)}
+  .num{font-size:2rem}
+}
+@media (prefers-reduced-motion:reduce){.unidad,header,footer,.corazon{animation:none}.cor{display:none}}
+</style>
+</head>
+<body>
+<div class="fondo"></div>
+<div id="cor" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a9c"/><stop offset="1" stop-color="#ffb88a"/></linearGradient></defs></svg>
+
+<header>
+  <div class="corazon" aria-hidden="true">♥</div>
+  <h1>Nuestra historia</h1>
+  <p class="sub">Cada segundo contigo cuenta, y aquí los guardamos todos.</p>
+</header>
+
+<main class="contador" id="contador" role="timer" aria-label="Tiempo juntos"></main>
+<footer>
+  <div class="linea"></div>
+  <p class="desde">Desde el <b>9 de agosto de 2026</b></p>
+  <p id="total"></p>
+</footer>
+
+<script>
+const INICIO = new Date(2026, 7, 9);   // 9 ago 2026
+const C = 2 * Math.PI * 46, R = {};
+
+[['d','días'],['h','horas'],['m','minutos'],['s','segundos']].forEach(([k, t], i) => {
+  const u = document.createElement('div');
+  u.className = 'unidad';
+  u.style.animationDelay = (i * 0.15) + 's';
+  u.innerHTML = '<svg viewBox="0 0 100 100"><circle class="b" cx="50" cy="50" r="46"/><circle class="g" cx="50" cy="50" r="46"/></svg><div><div class="num">0</div><div class="etq">' + t + '</div></div>';
+  R[k] = { n: u.querySelector('.num'), g: u.querySelector('.g') };
+  R[k].g.style.strokeDasharray = C;
+  document.getElementById('contador').appendChild(u);
+});
+
+const pad = n => String(n).padStart(2, '0');
+const anillo = (k, v, max) => R[k].g.style.strokeDashoffset = C * (1 - v / max);
+
+function tick(){
+  const t = Math.max(0, Math.floor((Date.now() - INICIO.getTime()) / 1000));
+  const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  R.d.n.textContent = d; R.h.n.textContent = h; R.m.n.textContent = pad(m); R.s.n.textContent = pad(s);
+  document.getElementById('total').textContent = (d * 24 + h).toLocaleString('es-ES') + ' horas juntos';
+  anillo('d', d % 365, 365); anillo('h', h, 24); anillo('m', m, 60); anillo('s', s, 60);
+}
+tick(); setInterval(tick, 1000);
+
+for (let i = 0; i < 10; i++){
+  const c = document.createElement('span');
+  c.className = 'cor'; c.textContent = '♥';
+  c.style.cssText = 'left:' + Math.random() * 100 + '%;font-size:' + (12 + Math.random() * 22) + 'px;animation-duration:' + (12 + Math.random() * 14) + 's;animation-delay:' + (-Math.random() * 20) + 's';
+  document.getElementById('cor').appendChild(c);
+}
+</script>
+</body>
+</html>
